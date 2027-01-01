@@ -1,4 +1,5 @@
-import { DashboardEvent } from "../../shared/constants/events.constants";
+import { DashboardError } from "../../shared/errors/app.error";
+import { DashboardCloseCode, DashboardEvent } from "../../shared/constants/events.constants";
 import { API_ROUTES } from "../../shared/constants/routes.constants";
 import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
@@ -36,13 +37,13 @@ export class LiveDashboard {
           this.sockets.delete(ws);
         });
         ws.once("message", async (raw, binary) => {
-          ws.on("message", () => ws.close(1008));
-          if (binary) return ws.close(1008);
+          ws.on("message", () => ws.close(DashboardCloseCode.POLICY_VIOLATION));
+          if (binary) return ws.close(DashboardCloseCode.POLICY_VIOLATION);
           try {
             const user = await dashboard.authorize(raw.toString(), randomUUID());
             if (ws.readyState !== WebSocket.OPEN) return;
             clearTimeout(deadline);
-            deadline = setTimeout(() => ws.close(1000), 300000);
+            deadline = setTimeout(() => ws.close(DashboardCloseCode.NORMAL), 300000);
             this.sockets.set(ws, user.id);
             ws.send(JSON.stringify({ type: DashboardEvent.CONNECTED }));
             heartbeat = setInterval(() => {
@@ -50,8 +51,12 @@ export class LiveDashboard {
               alive = false;
               ws.ping();
             }, 25000);
-          } catch {
-            ws.close(1008);
+          } catch (error) {
+            const denied =
+              error instanceof DashboardError && (error.status === 401 || error.status === 403);
+            ws.close(
+              denied ? DashboardCloseCode.POLICY_VIOLATION : DashboardCloseCode.SERVER_ERROR
+            );
           }
         });
       });

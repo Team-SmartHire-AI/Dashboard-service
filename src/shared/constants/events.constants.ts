@@ -10,3 +10,9 @@ export enum DashboardEvent {
   FAILED = "projection_failed",
   INVALID = "invalid"
 }
+
+export enum DashboardCloseCode {
+  NORMAL = 1000,
+  POLICY_VIOLATION = 1008,
+  SERVER_ERROR = 1011
+}
