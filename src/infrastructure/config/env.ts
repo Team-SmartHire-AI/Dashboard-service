@@ -15,6 +15,7 @@ const config = z.object({
   IDENTITY_SERVICE_URL: origin.default("http://localhost:3001"),
   RECRUITER_SERVICE_URL: origin.default("http://localhost:3002"),
   INTERVIEW_SERVICE_URL: origin.default("http://localhost:3004"),
+  DASHBOARD_TOKEN_TTL_SECONDS: z.coerce.number().int().min(1).max(60).default(30),
   DASHBOARD_PRIVATE_KEY: z.string().min(1),
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
   RABBITMQ_URL: z.string().regex(/^amqps?:\/\//),

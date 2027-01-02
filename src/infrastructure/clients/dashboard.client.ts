@@ -17,6 +17,7 @@ class HttpReader {
       | "INTERVIEW_SERVICE_URL"
       | "DASHBOARD_TIMEOUT_MS"
       | "DASHBOARD_PRIVATE_KEY"
+      | "DASHBOARD_TOKEN_TTL_SECONDS"
     >
   ) {}
   protected async read<T>(
@@ -60,7 +61,10 @@ export class IdentityReader extends HttpReader implements Accounts {
   }
 }
 export class ActivityReader extends HttpReader implements Sources {
-  private readonly signer = new DashboardSigner(this.config.DASHBOARD_PRIVATE_KEY);
+  private readonly signer = new DashboardSigner(
+    this.config.DASHBOARD_PRIVATE_KEY,
+    this.config.DASHBOARD_TOKEN_TTL_SECONDS
+  );
   async load(id: string, requestId: string, stream?: "applications" | "interviews") {
     const [activity, schedules] = await Promise.all([
       stream === "interviews" ? null : this.recruitment(id, requestId),

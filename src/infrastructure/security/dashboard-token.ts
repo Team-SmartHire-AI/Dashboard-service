@@ -3,7 +3,10 @@ import { SignJWT } from "jose";
 
 export class DashboardSigner {
   private readonly key;
-  constructor(encoded: string) {
+  constructor(
+    encoded: string,
+    private readonly ttlSeconds: number
+  ) {
     this.key = createPrivateKey({
       key: Buffer.from(encoded, "base64"),
       format: "der",
@@ -12,6 +15,7 @@ export class DashboardSigner {
   }
 
   async bearer(id: string, audience: "recruitment-service" | "interview-service") {
+    const issuedAt = Math.floor(Date.now() / 1000);
     const token = await new SignJWT({
       role: "CANDIDATE",
       status: "ACTIVE",
@@ -22,8 +26,8 @@ export class DashboardSigner {
       .setAudience(audience)
       .setSubject(id)
       .setJti(randomUUID())
-      .setIssuedAt()
-      .setExpirationTime("5s")
+      .setIssuedAt(issuedAt)
+      .setExpirationTime(issuedAt + this.ttlSeconds)
       .sign(this.key);
     return "Bearer " + token;
   }

@@ -37,13 +37,14 @@ test("live identity precedes parallel reads, cached access and account denial", 
     const jobs = req.url === "/api/v1/me/recruitment";
     const audience = jobs ? "recruitment-service" : "interview-service";
     try {
-      await jwtVerify(req.headers.authorization!.slice(7), publicKey, {
+      const { payload } = await jwtVerify(req.headers.authorization!.slice(7), publicKey, {
         issuer: "smarthire-dashboard-service",
         subject: id,
         audience,
         typ: "dashboard+jwt",
         algorithms: ["EdDSA"]
       });
+      expect(payload.exp! - payload.iat!).toBe(30);
     } catch {
       res.writeHead(401).end();
       return;
@@ -68,6 +69,7 @@ test("live identity precedes parallel reads, cached access and account denial", 
     RECRUITER_SERVICE_URL: origin,
     INTERVIEW_SERVICE_URL: origin,
     DASHBOARD_TIMEOUT_MS: 1500,
+    DASHBOARD_TOKEN_TTL_SECONDS: 30,
     DASHBOARD_PRIVATE_KEY: privateKey.export({ format: "der", type: "pkcs8" }).toString("base64")
   };
   let saved: Stored | null = null;
