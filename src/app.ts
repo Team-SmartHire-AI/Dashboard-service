@@ -16,8 +16,8 @@ export function createApp(
   });
   app.get(API_ROUTES.READY, async (_req, res) => {
     const dependencies = await ready();
-    res.json({
-      ready: true,
+    res.status(dependencies.database ? 200 : 503).json({
+      ready: dependencies.database,
       degraded: !dependencies.broker || !dependencies.database,
       ...dependencies
     });

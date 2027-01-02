@@ -17,7 +17,7 @@ RabbitMQ → dashboard.candidate.changes → mark changed → prefetch → notif
 2. Copy `.env.example` to `.env`. Configure a dedicated MongoDB user with read/write privileges in `dashboard_db` and a non-admin RabbitMQ consumer. The consumer needs configure access to its queue and two topic exchanges, write access to its queue for bindings, and read access to the queue and exchanges.
 3. Supply a dedicated Ed25519 key pair. Only Dashboard-service receives `DASHBOARD_PRIVATE_KEY` (base64 DER PKCS8). Recruitment and Interview receive `DASHBOARD_PUBLIC_KEY` (base64 DER SPKI). Never commit these values. The two readers must trust the issuer `smarthire-dashboard-service`.
 4. Configure `DASHBOARD_SERVICE_URL=http://127.0.0.1:3006` on the gateway. Start Identity, Recruitment, Interview and the gateway. Use HTTPS or a trusted internal network outside local development.
-5. Run `npm ci` and `npm run dev`. Check [health](http://127.0.0.1:3006/health) and [readiness](http://127.0.0.1:3006/ready). Readiness checks MongoDB and the RabbitMQ subscription.
+5. Run `npm ci` and `npm run dev`. Check [health](http://127.0.0.1:3006/health) and [readiness](http://127.0.0.1:3006/ready). Readiness returns HTTP 503 with ready=false if MongoDB is unavailable. A RabbitMQ-only outage returns HTTP 200 with ready=true and degraded=true because stored dashboards remain readable.
 6. Sign in as a candidate at [SmartHire](http://localhost:5173/login). The dashboard is the protected home page.
 
 ## API and access control
